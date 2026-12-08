@@ -93,20 +93,57 @@
         </nav>
     </aside>
 
-        // Main Content Area (With left margin for fixed sidebar)
-        <main class="ml-64 p-8 min-h-screen">
+    <!-- Main Content Area (With left margin for fixed sidebar) -->
+    <main class="ml-64 p-8 min-h-screen">
         
         <!-- Tab 1: Dashboard -->
         <section id="tab-dashboard" class="space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <div>
                     <h1 class="text-2xl font-bold text-gray-800">แดชบอร์ดภาพรวม</h1>
                     <p class="text-xs text-gray-500 mt-1">สรุปข้อมูลสถานะทางการเงิน รายรับ-รายจ่าย และภาษี (ซิงค์ออนไลน์แบบเรียลไทม์)</p>
                 </div>
-                <div class="flex items-center space-x-1 bg-pink-50 p-1.5 rounded-xl border border-pink-100 text-xs font-semibold">
-                    <button id="dashPeriodMonth" onclick="setDashboardPeriod('month')" class="px-4 py-2 pink-gradient text-white rounded-lg shadow-sm font-bold transition">เดือนนี้</button>
-                    <button id="dashPeriodQuarter" onclick="setDashboardPeriod('quarter')" class="px-4 py-2 hover:text-brand-700 rounded-lg text-gray-600 transition font-medium">ไตรมาสนี้</button>
-                    <button id="dashPeriodYear" onclick="setDashboardPeriod('year')" class="px-4 py-2 hover:text-brand-700 rounded-lg text-gray-600 transition font-medium">ปีนี้</button>
+                <!-- Month Range & Year Filter -->
+                <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-pink-200 shadow-sm text-xs font-semibold">
+                    <span class="text-brand-700 font-bold pl-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days"></i> ช่วงเวลา:
+                    </span>
+                    <select id="dashStartMonth" onchange="handleDashRangeChange('start')" class="bg-pink-50 border border-pink-200 text-gray-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="0" selected>มกราคม</option>
+                        <option value="1">กุมภาพันธ์</option>
+                        <option value="2">มีนาคม</option>
+                        <option value="3">เมษายน</option>
+                        <option value="4">พฤษภาคม</option>
+                        <option value="5">มิถุนายน</option>
+                        <option value="6">กรกฎาคม</option>
+                        <option value="7">สิงหาคม</option>
+                        <option value="8">กันยายน</option>
+                        <option value="9">ตุลาคม</option>
+                        <option value="10">พฤศจิกายน</option>
+                        <option value="11">ธันวาคม</option>
+                    </select>
+                    <span class="text-gray-500 font-bold">ถึง</span>
+                    <select id="dashEndMonth" onchange="handleDashRangeChange('end')" class="bg-pink-50 border border-pink-200 text-gray-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="0">มกราคม</option>
+                        <option value="1">กุมภาพันธ์</option>
+                        <option value="2">มีนาคม</option>
+                        <option value="3">เมษายน</option>
+                        <option value="4">พฤษภาคม</option>
+                        <option value="5">มิถุนายน</option>
+                        <option value="6">กรกฎาคม</option>
+                        <option value="7">สิงหาคม</option>
+                        <option value="8">กันยายน</option>
+                        <option value="9">ตุลาคม</option>
+                        <option value="10">พฤศจิกายน</option>
+                        <option value="11" selected>ธันวาคม</option>
+                    </select>
+                    <span class="text-gray-500 font-bold pl-1">ปี</span>
+                    <select id="dashYear" onchange="updateDashboard()" class="bg-pink-50 border border-pink-200 text-gray-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand-500 cursor-pointer font-bold">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                    </select>
                 </div>
             </div>
 
@@ -145,7 +182,7 @@
             <!-- Recent Transactions -->
             <div class="bg-white rounded-2xl border border-pink-100 shadow-sm p-6 space-y-4">
                 <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
-                    <i class="fa-solid fa-clock-rotate-left text-brand-600"></i> รายการเอกสารล่าสุด
+                    <i class="fa-solid fa-clock-rotate-left text-brand-600"></i> รายการเอกสารล่าสุด <span id="dashPeriodSubtitle" class="text-xs font-normal text-gray-400"></span>
                 </h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -316,10 +353,14 @@
         <!-- Tab 6: Reports -->
         <section id="tab-reports" class="hidden space-y-6">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <h1 class="text-2xl font-bold text-gray-800">รายงานบัญชีและการเงิน</h1>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">รายงานบัญชีและการเงิน</h1>
+                    <p id="reportPeriodLabel" class="text-xs text-gray-500 mt-1">สรุปข้อมูลประจำเดือน พฤศจิกายน 2026</p>
+                </div>
                 <div class="flex items-center space-x-2 bg-white p-2 rounded-xl border border-pink-200 shadow-sm">
                     <span class="text-xs font-bold text-brand-700 pl-2"><i class="fa-solid fa-filter"></i> เลือกระยะเวลา:</span>
-                    <select id="reportMonth" onchange="renderReports()" class="bg-pink-50 border border-pink-200 text-sm font-semibold text-gray-700 rounded-lg p-1.5 focus:outline-none focus:border-brand-500">
+                    <select id="reportMonth" onchange="renderReports()" class="bg-pink-50 border border-pink-200 text-sm font-semibold text-gray-700 rounded-lg p-1.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="all">ทุกเดือน (ทั้งปี)</option>
                         <option value="0">มกราคม</option>
                         <option value="1">กุมภาพันธ์</option>
                         <option value="2">มีนาคม</option>
@@ -333,9 +374,11 @@
                         <option value="10" selected>พฤศจิกายน</option>
                         <option value="11">ธันวาคม</option>
                     </select>
-                    <select id="reportYear" onchange="renderReports()" class="bg-pink-50 border border-pink-200 text-sm font-semibold text-gray-700 rounded-lg p-1.5 focus:outline-none focus:border-brand-500">
+                    <select id="reportYear" onchange="renderReports()" class="bg-pink-50 border border-pink-200 text-sm font-semibold text-gray-700 rounded-lg p-1.5 focus:outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="2024">2024</option>
                         <option value="2025">2025</option>
                         <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
                     </select>
                 </div>
             </div>
@@ -343,14 +386,14 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="bg-white p-6 rounded-2xl border border-pink-100 shadow-sm space-y-4">
                     <h3 class="text-lg font-bold text-brand-700 border-b border-pink-100 pb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-file-invoice"></i> สรุปกำไร-ขาดทุน ประจำเดือน
+                        <i class="fa-solid fa-file-invoice"></i> สรุปกำไร-ขาดทุน ประจำงวด
                     </h3>
                     <div class="flex justify-between py-2 border-b border-dashed border-gray-200">
                         <span class="text-gray-600">รายรับรวม (ก่อน VAT)</span>
                         <span class="font-bold text-emerald-600" id="rptNetRevenue">฿0.00</span>
                     </div>
                     <div class="flex justify-between py-2 border-b border-dashed border-gray-200">
-                        <span class="text-gray-600">รายจ่ายรวม</span>
+                        <span class="text-gray-600">รายจ่ายรวม (ก่อน VAT)</span>
                         <span class="font-bold text-rose-600" id="rptNetExpenses">฿0.00</span>
                     </div>
                     <div class="flex justify-between py-2 text-lg font-bold">
@@ -364,7 +407,7 @@
                         <i class="fa-solid fa-percent"></i> สรุปภาษีขาย (Sales Tax VAT 7%)
                     </h3>
                     <div class="flex justify-between py-2 border-b border-dashed border-gray-200">
-                        <span class="text-gray-600">มูลค่าสินค้า/บริการ</span>
+                        <span class="text-gray-600">มูลค่าสินค้า/บริการ (ที่คิด VAT)</span>
                         <span class="font-medium text-gray-800" id="rptVatBase">฿0.00</span>
                     </div>
                     <div class="flex justify-between py-2 text-lg font-bold text-brand-700">
@@ -386,7 +429,7 @@
                         <span class="font-bold text-amber-600" id="rptWht5">฿0.00</span>
                     </div>
                     <div class="flex justify-between py-2 text-base font-bold text-amber-800 border-t border-amber-100 pt-2">
-                        <span>รวมภาษี WHT ต้องนำส่ง</span>
+                        <span>รวมภาษีหัก ณ ที่จ่าย (WHT)</span>
                         <span id="rptTotalWht">฿0.00</span>
                     </div>
                 </div>
@@ -899,6 +942,11 @@
         let isProcessingFile = false;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
+        const THAI_MONTHS = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+
         const defaultAppData = {
             documents: [],
             expenses: [],
@@ -922,6 +970,18 @@
             }
         } catch (e) {
             console.error("Local storage read error:", e);
+        }
+
+        // Helper to parse YYYY-MM-DD reliably without timezone offset bugs
+        function parseDateParts(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return null;
+            const parts = dateStr.split('-');
+            if (parts.length < 3) return null;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1; // 0-indexed (0 = Jan, 11 = Dec)
+            const day = parseInt(parts[2], 10);
+            if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
+            return { year, month, day };
         }
 
         // Custom Toast Notification Helper
@@ -952,6 +1012,7 @@
                 setTimeout(() => toast.remove(), 300);
             }, 4500);
         }
+
         // Utility: Compress image file before storing in Firestore/LocalStorage
         function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
             return new Promise((resolve, reject) => {
@@ -977,7 +1038,6 @@
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        // Convert photos to optimized JPEG to drastically reduce size (unless small transparent PNG)
                         const mimeType = (file.type === 'image/png' && file.size < 150 * 1024) ? 'image/png' : 'image/jpeg';
                         const compressedDataUrl = canvas.toDataURL(mimeType, quality);
                         resolve(compressedDataUrl);
@@ -1045,14 +1105,13 @@
         }
 
         async function syncToCloud() {
-            // Migrate any legacy inline fileData inside expenses to separate cloud documents
             for (let i = 0; i < appData.expenses.length; i++) {
                 const exp = appData.expenses[i];
                 if (exp.fileData) {
                     const fileId = exp.fileId || ('exp_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8));
                     await saveFileToCloud(fileId, exp.fileName, exp.fileData);
                     exp.fileId = fileId;
-                    delete exp.fileData; // Strip heavy Base64 out of main state document
+                    delete exp.fileData;
                 }
             }
 
@@ -1145,18 +1204,24 @@
                 activeNav.classList.remove('text-gray-600');
                 activeNav.classList.add('text-brand-700', 'bg-pink-50', 'shadow-sm');
             }
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'reports') renderReports();
         };
 
-        window.setDashboardPeriod = function(period) {
-            ['Month', 'Quarter', 'Year'].forEach(p => {
-                const btn = document.getElementById('dashPeriod' + p);
-                if (!btn) return;
-                if (p.toLowerCase() === period) {
-                    btn.className = "px-4 py-2 pink-gradient text-white rounded-lg shadow-sm font-bold transition";
-                } else {
-                    btn.className = "px-4 py-2 hover:text-brand-700 rounded-lg text-gray-600 transition font-medium";
-                }
-            });
+        // Ensure Start Month <= End Month automatically when user changes range
+        window.handleDashRangeChange = function(changedSide) {
+            const startEl = document.getElementById('dashStartMonth');
+            const endEl = document.getElementById('dashEndMonth');
+            if (!startEl || !endEl) return;
+
+            let startVal = parseInt(startEl.value, 10);
+            let endVal = parseInt(endEl.value, 10);
+
+            if (changedSide === 'start' && startVal > endVal) {
+                endEl.value = startVal;
+            } else if (changedSide === 'end' && endVal < startVal) {
+                startEl.value = endVal;
+            }
             updateDashboard();
         };
 
@@ -1215,7 +1280,6 @@
             }
         };
 
-        // Helper to show Image or PDF preview inside the Expense Modal
         function showExpenseModalPreview(dataUrl) {
             const previewBox = document.getElementById('expImagePreviewBox');
             const previewImg = document.getElementById('expImagePreview');
@@ -1247,7 +1311,6 @@
             }
         }
 
-        // Handle expense attachment upload (PDF or Image) with automatic compression & lock submit until ready
         window.handleExpenseFileSelect = async function(input) {
             const label = document.getElementById('expFileName');
             const dataInput = document.getElementById('expFileData');
@@ -1275,10 +1338,8 @@
             try {
                 let finalDataUrl = '';
                 if (file.type.startsWith('image/')) {
-                    // Compress image to max 1000px width, 0.72 quality (~80-150 KB)
                     finalDataUrl = await compressImageFile(file, 1000, 0.72);
                 } else {
-                    // PDF or non-image file: check size limit (max 750 KB per document)
                     if (file.size > 750 * 1024) {
                         throw new Error("ไฟล์ PDF มีขนาดใหญ่เกิน 750 KB กรุณาย่อขนาดไฟล์ PDF หรือถ่ายรูปใบเสร็จแทน");
                     }
@@ -1314,7 +1375,6 @@
             }
         };
 
-        // Preview attached expense file in modal (fetches on-demand from Cloud)
         window.viewExpenseFile = async function(index) {
             const exp = appData.expenses[index];
             if (!exp) return;
@@ -1351,7 +1411,6 @@
             document.getElementById('viewerContentArea').innerHTML = '';
         };
 
-        // Download attached expense file
         window.downloadExpenseFile = async function(index) {
             const exp = appData.expenses[index];
             if (!exp) return;
@@ -1826,7 +1885,6 @@
                 const fileData = document.getElementById('expFileData')?.value || '';
                 let fileId = document.getElementById('expFileId')?.value || '';
 
-                // If editing an existing record and user cleared or replaced the file, clean up old file if needed
                 if (editIndex >= 0) {
                     const oldExp = appData.expenses[editIndex];
                     if (oldExp.fileId && !fileName) {
@@ -2175,23 +2233,48 @@
             }).join('');
         };
 
+        // Dashboard filtered by Start Month -> End Month & Year
         window.updateDashboard = function() {
-            const paidSales = appData.documents.filter(d => d.status === 'Paid').reduce((sum, d) => sum + d.total, 0);
-            const pendingSales = appData.documents.filter(d => d.status === 'Pending').reduce((sum, d) => sum + d.total, 0);
-            const totalExpenses = appData.expenses.reduce((sum, e) => sum + e.netTotal, 0);
+            const startMonth = parseInt(document.getElementById('dashStartMonth')?.value ?? '0', 10);
+            const endMonth = parseInt(document.getElementById('dashEndMonth')?.value ?? '11', 10);
+            const selectedYear = parseInt(document.getElementById('dashYear')?.value ?? '2026', 10);
+
+            const filteredDocs = appData.documents.filter(d => {
+                const parts = parseDateParts(d.date);
+                if (!parts) return false;
+                return parts.year === selectedYear && parts.month >= startMonth && parts.month <= endMonth;
+            });
+
+            const filteredExpenses = appData.expenses.filter(e => {
+                const parts = parseDateParts(e.date);
+                if (!parts) return false;
+                return parts.year === selectedYear && parts.month >= startMonth && parts.month <= endMonth;
+            });
+
+            const paidSales = filteredDocs.filter(d => d.status === 'Paid').reduce((sum, d) => sum + (Number(d.total) || 0), 0);
+            const pendingSales = filteredDocs.filter(d => d.status === 'Pending').reduce((sum, d) => sum + (Number(d.total) || 0), 0);
+            const totalExpenses = filteredExpenses.reduce((sum, e) => sum + (Number(e.netTotal) || 0), 0);
             const netProfit = paidSales - totalExpenses;
 
-            if (document.getElementById('dashTotalSales')) document.getElementById('dashTotalSales').innerText = '฿' + paidSales.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('dashTotalExpenses')) document.getElementById('dashTotalExpenses').innerText = '฿' + totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('dashNetProfit')) document.getElementById('dashNetProfit').innerText = '฿' + netProfit.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('dashPendingAmount')) document.getElementById('dashPendingAmount').innerText = '฿' + pendingSales.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            if (document.getElementById('dashTotalSales')) document.getElementById('dashTotalSales').innerText = '฿' + paidSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('dashTotalExpenses')) document.getElementById('dashTotalExpenses').innerText = '฿' + totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('dashNetProfit')) document.getElementById('dashNetProfit').innerText = '฿' + netProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('dashPendingAmount')) document.getElementById('dashPendingAmount').innerText = '฿' + pendingSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const subtitleEl = document.getElementById('dashPeriodSubtitle');
+            if (subtitleEl) {
+                const rangeText = startMonth === endMonth
+                    ? `${THAI_MONTHS[startMonth]} ${selectedYear}`
+                    : `${THAI_MONTHS[startMonth]} - ${THAI_MONTHS[endMonth]} ${selectedYear}`;
+                subtitleEl.innerText = `(${rangeText})`;
+            }
 
             const recentTbody = document.getElementById('dashRecentDocsTable');
             if (recentTbody) {
-                if (appData.documents.length === 0) {
-                    recentTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-400">ไม่พบรายการเอกสารในระยะเวลานี้</td></tr>`;
+                if (filteredDocs.length === 0) {
+                    recentTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-400">ไม่พบรายการเอกสารในระยะเวลาที่เลือก</td></tr>`;
                 } else {
-                    recentTbody.innerHTML = appData.documents.slice(0, 5).map(d => {
+                    recentTbody.innerHTML = filteredDocs.slice(0, 10).map(d => {
                         const statusBadge = d.status === 'Paid'
                             ? `<span class="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">ชำระแล้ว</span>`
                             : `<span class="bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full font-bold">รอชำระ</span>`;
@@ -2200,7 +2283,7 @@
                                 <td class="py-3 px-2 font-mono font-bold text-brand-700">${d.id}</td>
                                 <td class="py-3 px-2 text-gray-600">${d.date}</td>
                                 <td class="py-3 px-2 font-semibold text-gray-800">${d.customer}</td>
-                                <td class="py-3 px-2 text-right font-bold">฿${d.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                                <td class="py-3 px-2 text-right font-bold">฿${(Number(d.total) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                                 <td class="py-3 px-2 text-center">${statusBadge}</td>
                             </tr>
                         `;
@@ -2209,24 +2292,107 @@
             }
         };
 
+        // Financial Reports filtered by Selected Month (or All Year) & Year
         window.renderReports = function() {
-            const netRev = appData.documents.filter(d => d.status === 'Paid').reduce((sum, d) => sum + (d.subtotal || 0), 0);
-            const vatAmt = appData.documents.filter(d => d.status === 'Paid').reduce((sum, d) => sum + (d.vat || 0), 0);
-            const netExp = appData.expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
-            const wht3 = appData.expenses.filter(e => e.taxType === 'wht3').reduce((sum, e) => sum + (e.wht || 0), 0);
-            const wht5 = appData.expenses.filter(e => e.taxType === 'wht5').reduce((sum, e) => sum + (e.wht || 0), 0);
+            const monthVal = document.getElementById('reportMonth')?.value ?? '10';
+            const selectedYear = parseInt(document.getElementById('reportYear')?.value ?? '2026', 10);
+            const isAllMonths = monthVal === 'all';
+            const selectedMonth = isAllMonths ? -1 : parseInt(monthVal, 10);
 
-            if (document.getElementById('rptNetRevenue')) document.getElementById('rptNetRevenue').innerText = '฿' + netRev.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptNetExpenses')) document.getElementById('rptNetExpenses').innerText = '฿' + netExp.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptProfit')) document.getElementById('rptProfit').innerText = '฿' + (netRev - netExp).toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptVatBase')) document.getElementById('rptVatBase').innerText = '฿' + netRev.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptVatAmount')) document.getElementById('rptVatAmount').innerText = '฿' + vatAmt.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptWht3')) document.getElementById('rptWht3').innerText = '฿' + wht3.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptWht5')) document.getElementById('rptWht5').innerText = '฿' + wht5.toLocaleString('en-US', { minimumFractionDigits: 2 });
-            if (document.getElementById('rptTotalWht')) document.getElementById('rptTotalWht').innerText = '฿' + (wht3 + wht5).toLocaleString('en-US', { minimumFractionDigits: 2 });
+            const periodLabelEl = document.getElementById('reportPeriodLabel');
+            if (periodLabelEl) {
+                periodLabelEl.innerText = isAllMonths
+                    ? `สรุปข้อมูลประจำปี ${selectedYear} (ทุกเดือน)`
+                    : `สรุปข้อมูลประจำเดือน ${THAI_MONTHS[selectedMonth]} ${selectedYear}`;
+            }
+
+            const filteredDocs = appData.documents.filter(d => {
+                const parts = parseDateParts(d.date);
+                if (!parts) return false;
+                if (parts.year !== selectedYear) return false;
+                return isAllMonths ? true : parts.month === selectedMonth;
+            });
+
+            const filteredExpenses = appData.expenses.filter(e => {
+                const parts = parseDateParts(e.date);
+                if (!parts) return false;
+                if (parts.year !== selectedYear) return false;
+                return isAllMonths ? true : parts.month === selectedMonth;
+            });
+
+            const paidDocs = filteredDocs.filter(d => d.status === 'Paid');
+
+            // Total net revenue (before VAT) from Paid sales documents
+            const netRev = paidDocs.reduce((sum, d) => {
+                const sub = d.subtotal !== undefined ? Number(d.subtotal) : (Number(d.total || 0) - Number(d.vat || 0) + Number(d.wht || 0));
+                return sum + (isNaN(sub) ? 0 : sub);
+            }, 0);
+
+            // Taxable base only for documents that actually have VAT > 0
+            const vatBase = paidDocs.filter(d => (Number(d.vat) || 0) > 0).reduce((sum, d) => {
+                const sub = d.subtotal !== undefined ? Number(d.subtotal) : (Number(d.total || 0) - Number(d.vat || 0) + Number(d.wht || 0));
+                return sum + (isNaN(sub) ? 0 : sub);
+            }, 0);
+
+            const vatAmt = paidDocs.reduce((sum, d) => sum + (Number(d.vat) || 0), 0);
+
+            // Expenses (before VAT)
+            const netExp = filteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+            // Helper to extract WHT amount safely (supports legacy records where wht wasn't saved explicitly)
+            const getExpWht = (e, rate) => {
+                const explicitWht = Number(e.wht);
+                if (!isNaN(explicitWht) && explicitWht > 0) return explicitWht;
+                return (Number(e.amount) || 0) * rate;
+            };
+            const getDocWht = (d, rate) => {
+                const explicitWht = Number(d.wht);
+                if (!isNaN(explicitWht) && explicitWht > 0) return explicitWht;
+                const base = d.subtotal !== undefined ? Number(d.subtotal) : 0;
+                return (isNaN(base) ? 0 : base) * rate;
+            };
+
+            // Withholding Tax (WHT) 3% & 5% from both Expenses and Paid Sales Documents
+            const expWht3 = filteredExpenses
+                .filter(e => e.taxType === 'wht3' || e.taxType === 'vat7_wht3')
+                .reduce((sum, e) => sum + getExpWht(e, 0.03), 0);
+            const docWht3 = paidDocs
+                .filter(d => d.taxType === 'wht3' || d.taxType === 'vat7_wht3')
+                .reduce((sum, d) => sum + getDocWht(d, 0.03), 0);
+
+            const expWht5 = filteredExpenses
+                .filter(e => e.taxType === 'wht5' || e.taxType === 'vat7_wht5')
+                .reduce((sum, e) => sum + getExpWht(e, 0.05), 0);
+            const docWht5 = paidDocs
+                .filter(d => d.taxType === 'wht5' || d.taxType === 'vat7_wht5')
+                .reduce((sum, d) => sum + getDocWht(d, 0.05), 0);
+
+            const wht3 = expWht3 + docWht3;
+            const wht5 = expWht5 + docWht5;
+
+            if (document.getElementById('rptNetRevenue')) document.getElementById('rptNetRevenue').innerText = '฿' + netRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptNetExpenses')) document.getElementById('rptNetExpenses').innerText = '฿' + netExp.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptProfit')) document.getElementById('rptProfit').innerText = '฿' + (netRev - netExp).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptVatBase')) document.getElementById('rptVatBase').innerText = '฿' + vatBase.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptVatAmount')) document.getElementById('rptVatAmount').innerText = '฿' + vatAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptWht3')) document.getElementById('rptWht3').innerText = '฿' + wht3.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptWht5')) document.getElementById('rptWht5').innerText = '฿' + wht5.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (document.getElementById('rptTotalWht')) document.getElementById('rptTotalWht').innerText = '฿' + (wht3 + wht5).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         };
 
         window.addEventListener('DOMContentLoaded', () => {
+            // Ensure year dropdowns include current year if outside default range
+            const currentYear = new Date().getFullYear();
+            ['dashYear', 'reportYear'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && !Array.from(el.options).some(o => parseInt(o.value, 10) === currentYear)) {
+                    const opt = document.createElement('option');
+                    opt.value = currentYear;
+                    opt.text = currentYear;
+                    el.appendChild(opt);
+                }
+            });
+
             renderDocumentsTable();
             renderExpensesTable();
             renderProductsTable();
